@@ -129,10 +129,10 @@ def navlinks(active):
                A("About", href="/about", cls="pill" + (" on" if active == "about" else "")), cls="links")
 
 def hello(cls="pill dark"):
-    if EMAIL:
-        return Button("Say hello!", cls=f"{cls} copy-mail", data_email=EMAIL, type="button")
     if WHATSAPP:
         return A("Say hello!", href=f"https://wa.me/{WHATSAPP}", cls=cls, target="_blank", rel="noopener")
+    if EMAIL:
+        return Button("Say hello!", cls=f"{cls} copy-mail", data_email=EMAIL, type="button")
     return Button("Say hello!", cls=cls, type="button", disabled=True,
                   title="Set CONTACT_EMAIL or WHATSAPP_NUMBER to enable inquiries.")
 
