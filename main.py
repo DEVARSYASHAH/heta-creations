@@ -102,7 +102,7 @@ def inr(n):
     if head: parts.insert(0, head)
     return "₹" + ",".join(parts + [tail])
 
-app, rt = fast_app(
+app = fast_app(
     pico=False,
     static_path=str(ROOT),
     secret_key=os.environ.get("FASTHTML_SECRET_KEY") or os.urandom(32).hex(),
@@ -113,7 +113,8 @@ app, rt = fast_app(
           Script(src="/app.js", defer=True),
           Meta(name="theme-color", content="#efe6d8")),
     exception_handlers={404: lambda req, exc: not_found()},
-)
+)[0]
+rt = app.route
 
 ICON_LI = NotStr('<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.82-2.06 3.75-2.06 4 0 4.74 2.64 4.74 6.07V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.32-1.96 2.69V21h-4z"/></svg>')
 ICON_IG = NotStr('<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>')
