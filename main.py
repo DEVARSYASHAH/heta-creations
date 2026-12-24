@@ -14,10 +14,6 @@ EMAIL = os.environ.get("CONTACT_EMAIL", "").strip()
 WHATSAPP = re.sub(r"\D", "", os.environ.get("WHATSAPP_NUMBER", "") or "")
 FONTS = "https://api.fontshare.com/v2/css?f[]=clash-grotesk@500&f[]=satoshi@400,500,700&display=swap"
 CATALOG_FILE = ROOT / "catalog" / "products.xlsx"
-if os.environ.get("VERCEL") and not os.environ.get("FASTHTML_SECRET_KEY"):
-    raise RuntimeError("Set the FASTHTML_SECRET_KEY environment variable in Vercel before deploying.")
-if not EMAIL and not WHATSAPP:
-    raise RuntimeError("Set CONTACT_EMAIL or WHATSAPP_NUMBER in the environment or local .env file.")
 CATALOG_COLUMNS = (
     "Slug", "Title", "Photo filename", "Design type", "Size",
     "Year", "Price (INR)", "Available", "Description",
@@ -109,7 +105,7 @@ def inr(n):
 app, rt = fast_app(
     pico=False,
     static_path=str(ROOT),
-    secret_key=os.environ.get("FASTHTML_SECRET_KEY"),
+    secret_key=os.environ.get("FASTHTML_SECRET_KEY") or os.urandom(32).hex(),
     sess_https_only=bool(os.environ.get("VERCEL")),
     hdrs=(Link(rel="preconnect", href="https://api.fontshare.com"),
           Link(rel="stylesheet", href=FONTS),
@@ -134,7 +130,10 @@ def navlinks(active):
 def hello(cls="pill dark"):
     if EMAIL:
         return Button("Say hello!", cls=f"{cls} copy-mail", data_email=EMAIL, type="button")
-    return A("Say hello!", href=f"https://wa.me/{WHATSAPP}", cls=cls, target="_blank", rel="noopener")
+    if WHATSAPP:
+        return A("Say hello!", href=f"https://wa.me/{WHATSAPP}", cls=cls, target="_blank", rel="noopener")
+    return Button("Say hello!", cls=cls, type="button", disabled=True,
+                  title="Set CONTACT_EMAIL or WHATSAPP_NUMBER to enable inquiries.")
 
 COPY = P("© 1994 – 2025 Hetali Shah", cls="copy")
 
@@ -181,9 +180,14 @@ def get(req, slug: str):
     msg = (f"Hello Hetali, I'm interested in this doormat design:\n\n"
            f"Title: {title}\nDesign type: {design_type}\nSize: {size}\nYear: {year}\n"
            f"Price: {inr(price)}\nStatus: {'Available' if avail else 'Sold out'}\n\n{req.url}")
-    inquire_btn = (A("Inquire about this design", href=f"https://wa.me/{WHATSAPP}?text={quote(msg)}",
-                     target="_blank", rel="noopener", cls="pill dark") if WHATSAPP else
-                   Button("Inquire about this design", cls="pill dark copy-mail", data_email=EMAIL, type="button"))
+    if WHATSAPP:
+        inquire_btn = A("Inquire about this design", href=f"https://wa.me/{WHATSAPP}?text={quote(msg)}",
+                        target="_blank", rel="noopener", cls="pill dark")
+    elif EMAIL:
+        inquire_btn = Button("Inquire about this design", cls="pill dark copy-mail", data_email=EMAIL, type="button")
+    else:
+        inquire_btn = Button("Inquire about this design", cls="pill dark", type="button", disabled=True,
+                             title="Set CONTACT_EMAIL or WHATSAPP_NUMBER to enable inquiries.")
     meta = lambda k, v: Div(Span(k, cls="muted"), Span(v), cls="meta")
     return page(title, f"{title}, {design_type.lower()}, {size}, {year}. {desc.split('. ')[0]}.",
                 Div(img(photo, title, "hero"), cls="rise", style="--i:0"),

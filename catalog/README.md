@@ -17,7 +17,7 @@ To add Hetali's portrait to the About page, save it as `catalog/photos/hetali-sh
 
 1. Push the whole project to a GitHub repository.
 2. In Vercel, choose **Add New Project** and import that repository.
-3. Before the first deployment, add `FASTHTML_SECRET_KEY`, `CONTACT_EMAIL`, and `WHATSAPP_NUMBER` in the Vercel project's Environment Variables. Keep contact details out of the repository.
+3. Add `CONTACT_EMAIL` and `WHATSAPP_NUMBER` in the Vercel project's Environment Variables to enable the contact buttons. Keep contact details out of the repository.
 4. Deploy. Later, commit and push the saved workbook and photos; Vercel will deploy the updated catalog.
 
 The workbook and photos are part of each deployment, so editing them locally does not update the live site by itself. This spreadsheet workflow does not create an online admin page.
