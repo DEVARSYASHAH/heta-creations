@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "fasthtml",
+  "functions": {
+    "main.py": {
+      "includeFiles": "{catalog/**,style.css,app.js}"
+    }
+  }
+}
